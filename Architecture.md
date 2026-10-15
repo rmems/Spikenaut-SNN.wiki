@@ -26,7 +26,30 @@ is 6.21 ms on all 16 units. Thresholds: twelve cells ≈1.60, four cells 0.45
 
 The NIR graph built by `src/graph.rs` has three edges:
 `Input → Linear → LIF → Output`, with no back edge and fixed thresholds.
-`graph::build_lif_graph` returns a 4-node graph.
+`graph::build_lif_graph` returns a 4-node graph. Since #68 (RM-1713),
+`load_lif_graph_from_mem_dir` builds the same graph straight from the four
+canonical Q8.8 `.mem` files without opening `snn_model.json`, validating
+UTF-8, word counts, and decay semantics first; the returned `MemBankGraph`
+carries the 48 neuron-major output weights separately for the decision
+module.
+
+```mermaid
+flowchart LR
+    S["5 raw GPU sensors"] --> A["stim::LiveStimAdapter<br/>(frozen min-max, axons 5-15 = 0)"]
+    A --> I["Input (16)"]
+    subgraph NIR["NIR graph (graph.rs)"]
+        I --> L["Linear (16x16 Q8.8 W)"] --> F["LIF (16, decay 0.85)"] --> O["Output (hidden spikes)"]
+    end
+    M1["snn_model.json"] --> NIR
+    M2["*.mem Q8.8 images"] -.->|"load_lif_graph_from_mem_dir"| NIR
+    O --> R["decision::score_readout<br/>(48 output weights, 16x3)"]
+    R --> D["replay_output_row → Decision<br/>(comfort / temp / power)"]
+    M2 --> X["silicon::export_shipped_fpga_image<br/>(checked signed Q8.8)"]
+```
+
+The diagram shows data paths the code defines; the crate itself does not
+advance a membrane. The Python stepper in `tools/hamming_lif.py` and the
+frozen replay command do. See [[Crate-Modules]].
 
 ## Membrane update
 
@@ -57,8 +80,13 @@ All `.mem` files use Q8.8 fixed-point: each line is a 4-digit hex value,
 | `snn_model.json` | Full model definition (float values) |
 
 Caution: `silicon-bridge`'s unsigned `.mem` export path zero-clamps
-negatives to 0 — it would destroy the signed inhibitory weights. Use signed
-Q8.8 export for weights.
+negatives to 0 — it would destroy the signed inhibitory weights. The crate
+now uses `silicon-bridge` 0.3's **checked signed Q8.8** path:
+`silicon::export_shipped_fpga_image()` regenerates all four memory images
+(336 words) in memory, transposing the readout between the crate's K×N order
+and the vault's N×K order, and its contract test matches the committed
+`.mem` files byte-for-byte. That is an exact parameter image, not hardware
+parity.
 
 ## Front ends — the live exp-025 map
 
@@ -94,8 +122,10 @@ Three constructors guard the wrong pairings:
 of `LiveTelemetryEncoder` (one causal pipeline per live sensor); it is a
 spike path, so it is not the shipped bank's front end either. Whether any
 kinetic feature earns an axon is the open RAW / KINETIC / HYBRID ablation
-(#14). `neuromod_host.rs` is a host-side adapter over published
-`neuromod` 0.5 `LifNeuron` — it does not step the shipped weights.
+(#14). `neuromod_host.rs` keeps a thin `LifNeuron` adapter and adds parallel
+`neuromod` 0.7 experiments (`HostNetwork`, a caller-seeded non-negative
+R-STDP network, and `HostGifLayer`, a sparse GIF layer). None of them steps
+or rewrites the shipped weights.
 
 ## Hardware target
 

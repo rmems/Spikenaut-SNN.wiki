@@ -6,8 +6,11 @@
   (with `rustfmt` and `clippy` components), so a rustup-managed setup picks
   it up automatically. The crate uses edition 2024 and declares
   `rust-version = "1.98.1"` in `Cargo.toml`.
-- **Python 3.** The `tools/` directory is a Python package that uses the
-  **standard library only** — no `pip install` step is needed for it.
+- **Python 3.11** (the CI version). Top-level `tools/*.py` use the
+  **standard library only**. The anticipation tests need NumPy and pytest
+  (`tools/anticipation/requirements-test.txt`); acquisition needs CUDA
+  PyTorch and plots need Matplotlib. Run Python tests with
+  `python -m pytest -q` (`pytest.ini` is checked in).
 - `git`, and optionally Vivado + a Digilent Basys3 if you want to follow the
   FPGA path (see [[Architecture]]).
 
@@ -28,10 +31,21 @@ cargo test
 ```
 
 The crate is `spikenaut-snn` (v0.1.0, dual MIT/Apache-2.0, `publish = false`).
-Its only dependencies — `nir-rs 0.4.3`, `kinetic-signals 0.4`,
-`axon-encoder 0.4`, `neuromod 0.5` — resolve from crates.io; the
-`nir-rs` `hdf5` feature is deliberately left off so there are no native
-system-library dependencies.
+Its runtime dependencies all resolve from crates.io: `nir-rs 0.4.4`,
+`axon-encoder 0.5`, `kinetic-signals 0.4`, `neuromod 0.7`,
+`limbic-critic 0.3`, `synaptic-wiring 0.3`, `corpus-ipc 0.1` (default
+features off), `silicon-bridge 0.3` (default features off, so no UART), plus
+optional `plasticity-lab 0.2.1` with a `neuromod 0.6` alias (`training`
+feature) and `myelin-accelerator =0.2.0` (`myelin` / `myelin-cuda`
+features). The `nir-rs` `hdf5` feature is deliberately left off, and
+`tests/nir_graph.rs` asserts the exact runtime dependency set. Optional
+features:
+
+```sh
+cargo test --locked --features training   # plasticity-lab host experiment
+cargo test --locked --features myelin     # CPU-safe myelin-accelerator stub
+cargo run --example myelin_timing --features myelin-cuda   # needs CUDA sm_120
+```
 
 Note what the crate does **not** do: it does not run the network.
 `Neuron::membrane_potential` is decoded and never advanced, and

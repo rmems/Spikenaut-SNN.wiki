@@ -61,9 +61,12 @@ wins.
 - **FPGA parity** — Software↔FPGA agreement on spikes, actions, membrane
   potentials, and quantization error. Not yet measured (issue #6 stays
   open); distinct from the Phase C live-smoke heartbeat that passed.
-- **Decision contract** — The missing specification of what the three
-  output rows mean and how a score becomes a decision (issue #20). Still
-  open; nothing in the repository defines it.
+- **Decision contract** — `spikenaut-output-row-v1` in `src/decision.rs`
+  (Linear RM-1328): one scored `(comfort, temp, power)` row → argmax with
+  lowest-index ties → `Propose` or `Abstain`, failing closed on malformed
+  rows. It is a software replay path, not an actuator, and RM-1150's
+  `ALLOW/WARN/THROTTLE/PAUSE/YIELD_GPU` list stays unbound. A Hamming pass
+  threshold (issue #20) is still open. See [[Decision-Contract]].
 - **Interoception** — The research program's name for the idea: an
   artificial nervous system that senses an AI system's *internal*
   computational state (telemetry) rather than the external world.
