@@ -27,10 +27,10 @@ None of the experiment modules (`neuromod_host`, `critic`, `wiring`, `ipc`, `tra
 ```mermaid
 flowchart TD
     subgraph Shipped["Shipped artifact path"]
-        model --> graph
-        mem --> graph
-        stim --> graph
-        graph --> decision
+        model --> graph_mod["graph"]
+        mem --> graph_mod["graph"]
+        stim --> graph_mod["graph"]
+        graph_mod["graph"] --> decision
         mem --> silicon
     end
     subgraph Experiments["Host-side experiments (never touch exp-025)"]
