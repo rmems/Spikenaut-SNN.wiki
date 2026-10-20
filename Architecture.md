@@ -118,6 +118,16 @@ Three constructors guard the wrong pairings:
 | `LiveTelemetryEncoder::for_shipped_merged_v2` | `Err(SpikeModalityMismatch)` — right columns, wrong modality (spikes vs analog) |
 | `LiveStimAdapter::for_shipped_merged_v2` | **`Ok`** — the shipped bank's front end |
 
+`tests/telemetry_encoding.rs` pins these refusals (#78, [`2f7dc03`](https://github.com/rmems/Spikenaut-SNN/commit/2f7dc03)):
+`only_the_analog_live_adapter_accepts_the_shipped_bank` asserts exactly this
+`[false, false, true]` pattern, so adding a fourth constructor or relaxing a
+refusal means editing that test on purpose. The deprecated but still `pub`
+`CHANNEL_MAP` has its full contents pinned (two channels each for Dnx, Quai,
+Qubic, Kaspa, Monero, Ocean, Verus, Thermal, in `TelemetrySource::ALL` order),
+and no coin source may share a name with a `LIVE_COLUMNS` entry. A third test
+keeps the hazard behind the coin refusal measurable: at idle input the coin
+encoder still emits its base rate on axons 5–15, which training held at zero.
+
 `kinetic::LiveKineticFrontEnd` is a host-side kinetic-signals path upstream
 of `LiveTelemetryEncoder` (one causal pipeline per live sensor); it is a
 spike path, so it is not the shipped bank's front end either. Whether any
