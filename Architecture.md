@@ -1,8 +1,9 @@
 # Architecture
 
 Spikenaut-SNN is a 16-neuron Leaky-Integrate-and-Fire (LIF) network, clocked
-at 1 kHz (1 ms resolution), that learns a compact temporal representation of
-machine state from live hardware telemetry. The repository ships the model
+at a nominal 1 kHz (1 ms resolution), designed to learn a compact temporal
+representation of machine state from live hardware telemetry. Whether the
+shipped weights learned that representation remains an open research question. The repository ships the model
 artifact — the weight files and the Q8.8 export contract — plus a thin Rust
 package that reads them and a Python verification toolchain.
 

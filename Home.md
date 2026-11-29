@@ -3,9 +3,8 @@
 ![Banner](images/banner.jpg)
 
 Spikenaut-SNN is a 16-neuron Leaky-Integrate-and-Fire (LIF) spiking neural
-network research artifact: a compact temporal model of machine state built
-from live hardware and node telemetry, targeting a Xilinx Artix-7 FPGA
-(Digilent Basys3).
+network research artifact designed to model machine state from live hardware
+and node telemetry. It targets a Xilinx Artix-7 FPGA (Digilent Basys3).
 
 **This is explicitly not an LLM.** It is a neuromorphic systems project —
 spikes, membrane potentials, and fixed-point weights, no transformers or
@@ -25,6 +24,16 @@ language modeling.
 > **Refreshed by Wiki Keeper (Grok Bot) to main @ `20e442d`.** New pages:
 > [[Crate-Modules]], [[Decision-Contract]], [[Frozen-Replay-and-Model-Bank]],
 > [[Anticipation-Pilot]]. Code always wins over DeepWiki/Notion.
+
+## Where execution happens
+
+| Path | Role |
+|------|------|
+| Rust telemetry adapter | [`LiveStimAdapter`](https://github.com/rmems/Spikenaut-SNN/blob/b9da69fe32bcb822190464a7769799590def8099/src/stim.rs) converts the five exp-025 sensors into analog current for the shipped bank. [`LiveTelemetryEncoder`](https://github.com/rmems/Spikenaut-SNN/blob/b9da69fe32bcb822190464a7769799590def8099/src/encode.rs) supplies spikes for consumers that expect them. |
+| Rust graph and decision APIs | [`src/graph.rs`](https://github.com/rmems/Spikenaut-SNN/blob/b9da69fe32bcb822190464a7769799590def8099/src/graph.rs) constructs the NIR graph through the hidden-spike output. [`src/decision.rs`](https://github.com/rmems/Spikenaut-SNN/blob/b9da69fe32bcb822190464a7769799590def8099/src/decision.rs) maps an already-scored row or supplied spikes to a typed shadow decision. |
+| Offline replay | [`tools/replay_frozen.py`](https://github.com/rmems/Spikenaut-SNN/blob/b9da69fe32bcb822190464a7769799590def8099/tools/replay_frozen.py) selects and verifies the model bank, steps the keep-LIF membrane, and records replay outputs. See [[Frozen-Replay-and-Model-Bank]] for the experiment contract. |
+
+[DeepWiki guide to the runtime and replay paths](https://deepwiki.com/search/d76857a1-2cf2-41da-b92a-ae829b13dde1)
 
 ## Pages
 
