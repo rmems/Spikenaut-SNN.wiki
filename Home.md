@@ -1,6 +1,8 @@
 # Spikenaut-SNN Wiki
 
-![Banner](images/banner.jpg)
+![A compact sixteen-node spiking network motif receives sensor traces before handing a signal to a generic FPGA silhouette](assets/wiki-cover.png)
+
+*Wiki cover illustration by Codex (OpenAI).*
 
 Spikenaut-SNN is a 16-neuron Leaky-Integrate-and-Fire (LIF) spiking neural
 network research artifact designed to model machine state from live hardware
